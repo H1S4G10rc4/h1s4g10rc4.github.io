@@ -1,0 +1,13 @@
+---
+import Page from '../layouts/Page.astro';
+import Figure from '../components/Figure.astro';
+import Entries from '../components/Entries.astro';
+import research from '../../content/pages/research.json';
+---
+<Page active="Research" title="Research">
+  <header class="page-intro"><h1>Research</h1>{research.overview && <p class="multiline">{research.overview}</p>}</header>
+  <Figure figure={research.figure} />
+  <Entries title="研究テーマ" items={research.themes} empty="研究テーマは準備中です。" />
+  <Entries title="論文・プレプリント" items={research.publications} />
+  <Entries title="学会発表" items={research.talks} />
+</Page>

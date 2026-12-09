@@ -1,0 +1,14 @@
+---
+import Page from '../layouts/Page.astro';
+import Entries from '../components/Entries.astro';
+import about from '../../content/pages/about.json';
+import home from '../../content/pages/home.json';
+---
+<Page active="About" title="About">
+  <header class="page-intro"><h1>About</h1><p>{home.name}{home.roman && ' / ' + home.roman}</p></header>
+  <Entries title="経歴" items={about.history} empty="経歴は準備中です。" />
+  <Entries title="技術・スキル" items={about.skills} />
+  <Entries title="開発実績" items={about.projects} />
+  <Entries title="関心のあること" items={about.interests} />
+  <Entries title="その他の経歴" items={about.other} />
+</Page>

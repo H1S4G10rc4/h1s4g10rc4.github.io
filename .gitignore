@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+.env
+.env.*
+*.pem
+*.key
+*.log
+# Local drafts are excluded by scripts/protect-drafts.mjs before editing.
+private/

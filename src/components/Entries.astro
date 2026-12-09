@@ -1,0 +1,13 @@
+---
+interface Item { title: string; period?: string; detail?: string; url?: string | null; }
+interface Props { title: string; items?: Item[]; empty?: string; }
+const { title, items = [], empty } = Astro.props;
+---
+{(items.length > 0 || empty) && <section class="register">
+  <h2>{title}</h2>
+  <div>{items.length ? <ul class="entries">{items.map(item => <li>
+    {item.period && <span class="mono">{item.period}</span>}
+    <h3>{item.url ? <a href={item.url}>{item.title}</a> : item.title}</h3>
+    {item.detail && <p class="multiline">{item.detail}</p>}
+  </li>)}</ul> : <p class="muted">{empty}</p>}</div>
+</section>}

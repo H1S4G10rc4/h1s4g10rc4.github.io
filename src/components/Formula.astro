@@ -1,0 +1,7 @@
+---
+import katex from 'katex';
+import 'katex/dist/katex.min.css';
+const { tex, display = false } = Astro.props;
+const html = katex.renderToString(tex, { displayMode: display, throwOnError: true, trust: false });
+---
+<Fragment set:html={html} />

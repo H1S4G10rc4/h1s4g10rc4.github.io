@@ -1,0 +1,25 @@
+---
+import { render } from 'astro:content';
+import Page from '../../layouts/Page.astro';
+import { allPosts, dateLabel, href, isDraft, postPath } from '../../lib/site';
+export async function getStaticPaths() {
+  return (await allPosts()).map(post => ({ params: { slug: postPath(post) }, props: { post } }));
+}
+const { post } = Astro.props;
+const { Content } = await render(post);
+---
+<Page active="Blog" title={post.data.title}>
+  <article class="article">
+    <header class="page-intro">
+      <a class="quiet-link" href={href('blog/')}>← Blog</a>
+      <h1>{post.data.title}</h1>
+      <div class="metadata">
+        {isDraft(post) && <span>下書き</span>}
+        <span>投稿日 <time datetime={dateLabel(post.data.published)}>{dateLabel(post.data.published)}</time></span>
+        {post.data.updated && <span>更新日 <time datetime={dateLabel(post.data.updated)}>{dateLabel(post.data.updated)}</time></span>}
+        {post.data.tags.length > 0 && <span>{post.data.tags.join('　/　')}</span>}
+      </div>
+    </header>
+    <div class="prose"><Content /></div>
+  </article>
+</Page>

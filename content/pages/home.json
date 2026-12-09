@@ -1,0 +1,19 @@
+{
+  "siteTitle": "Research Notes",
+  "name": "岡田 優真",
+  "roman": "Yuma Okada",
+  "role": "株式会社ジーライブ・エンジニア",
+  "affiliation": "京都大学生命科学研究科・CeLiSIS",
+  "bio": "LLMをデータ解析に活用するためのハーネス構築に関心があります。",
+  "interests": [
+    "Bioimage Analysis",
+    "Statistical Modeling",
+    "Computational Neuroscience"
+  ],
+  "links": [],
+  "figure": {
+    "image": "/media/home/figure/image.png",
+    "alt": "中心の山を同心円状の波が囲む曲面を斜めから見た図",
+    "caption": "二次元の sinc 関数。ブログ記事「二次元の波形を描く」の作図例。"
+  }
+}

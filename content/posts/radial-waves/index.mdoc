@@ -1,0 +1,27 @@
+---
+title: 二次元の波形を描く
+published: 2026-12-09
+tags:
+  - 可視化
+  - サンプル
+---
+
+トップページの図は、原点からの距離だけで高さが決まる曲面です。中心を通る断面を取ると、左右に振動しながら減衰する sinc 関数の形が現れます。
+
+## 曲面の式
+
+原点からの距離を {% math tex="r=\\sqrt{x^2+y^2}" /%} とすると、高さは次の式で表せます。
+
+{% equation tex="z=\\frac{\\sin r}{r}" /%}
+
+原点では極限値の 1 を使います。同じ高さの点をたどると円になるのは、式に方向を表す項が含まれないためです。
+
+## Python で値を求める
+
+```python
+from math import hypot, sin
+
+def height(x, y):
+    radius = hypot(x, y)
+    return sin(radius) / radius if radius else 1.0
+```

@@ -1,0 +1,12 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { dateLabel, href, postPath, isDraft } from '../lib/site';
+interface Props { posts: CollectionEntry<'posts'>[] }
+const { posts } = Astro.props;
+---
+{posts.length ? <ul class="post-list">{posts.map(post => <li>
+  <time class="mono" datetime={dateLabel(post.data.published)}>{dateLabel(post.data.published)}</time>
+  <div><a class="post-title" href={href('blog/' + postPath(post) + '/')}>{post.data.title}</a>
+    {(isDraft(post) || post.data.tags.length > 0) && <p class="tags">{[...(isDraft(post) ? ['下書き'] : []), ...post.data.tags].join('　/　')}</p>}
+  </div>
+</li>)}</ul> : <p class="muted">公開中の記事はありません。</p>}

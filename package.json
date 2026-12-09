@@ -1,0 +1,27 @@
+{
+  "name": "personal-research-site",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.15.0 <25"
+  },
+  "scripts": {
+    "dev": "astro dev --config astro.studio.config.mjs --host 127.0.0.1",
+    "edit": "bash ./編集.command",
+    "build": "astro build",
+    "preview": "astro preview --host 127.0.0.1",
+    "publish:site": "bash scripts/publish.sh",
+    "prepare:post": "node scripts/prepare-post.mjs",
+    "stop": "astro dev stop"
+  },
+  "dependencies": {
+    "@astrojs/markdoc": "2.1.6",
+    "@astrojs/react": "7.1.9",
+    "@keystatic/astro": "6.0.0",
+    "@keystatic/core": "0.6.10",
+    "astro": "7.4.14",
+    "katex": "0.19.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}

@@ -1,0 +1,9 @@
+---
+import { href } from '../lib/site';
+interface Props { figure?: { image?: string | null; alt?: string; caption?: string } }
+const { figure } = Astro.props;
+---
+{figure?.image && <figure>
+  <img src={href(figure.image)} alt={figure.alt ?? ''} />
+  {figure.caption && <figcaption>{figure.caption}</figcaption>}
+</figure>}

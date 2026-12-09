@@ -1,0 +1,28 @@
+{
+  "history": [
+    {
+      "title": "京都大学生命科学研究科・CeLiSIS"
+    },
+    {
+      "title": "株式会社ジーライブ",
+      "detail": "エンジニア"
+    }
+  ],
+  "skills": [],
+  "projects": [],
+  "other": [],
+  "interests": [
+    {
+      "title": "データ解析とLLM",
+      "detail": "LLMをデータ解析に活用するためのハーネス構築に関心があります。"
+    },
+    {
+      "title": "eスポーツの予測モデリング",
+      "detail": "Apex LegendsやVALORANTを対象とした、ベイズ統計による予測モデリングに関心があります。"
+    },
+    {
+      "title": "車両運動の物理",
+      "detail": "最近、基礎から学び始めました。"
+    }
+  ]
+}
