@@ -1,4 +1,4 @@
-# Research Notes — 岡田優真の個人サイト
+# Research Notes
 
 **公開サイト**　https://h1s4g10rc4.github.io/
 
