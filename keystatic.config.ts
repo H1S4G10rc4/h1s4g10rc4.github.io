@@ -50,12 +50,11 @@ export default config({
     home: singleton({
       label: 'Home · プロフィール', path: 'content/pages/home', format: 'json', previewUrl: '/',
       schema: {
-        siteTitle: required('サイト名'), name: text('表示名'), roman: text('英字表記など'),
+        siteTitle: required('サイト名（ブラウザのタブに表示）'), name: text('表示名'), roman: text('英字表記など'),
         role: text('肩書き'), affiliation: text('所属'), bio: text('自己紹介', true),
         interests: strings('研究上の関心'),
         links: fields.array(fields.object({ label: required('表示名'), url: fields.url({ label: 'URL（メールは mailto:）', validation: { isRequired: true } }) }),
           { label: '連絡先・外部リンク', itemLabel: ({ fields }) => fields.label.value }),
-        figure: figure('home'),
       },
     }),
     research: singleton({
