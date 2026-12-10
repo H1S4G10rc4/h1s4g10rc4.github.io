@@ -9,7 +9,7 @@ const { post } = Astro.props;
 const { Content } = await render(post);
 ---
 <Page active="Blog" title={post.data.title}>
-  <article class="article">
+  <article class="article" id="document">
     <header class="page-intro">
       <a class="quiet-link" href={href('blog/')}>← Blog</a>
       <h1>{post.data.title}</h1>

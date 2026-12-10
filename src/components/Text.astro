@@ -1,0 +1,13 @@
+---
+import Markdoc from '@markdoc/markdoc';
+import { safeUrl } from '../lib/sections';
+interface Props { value?: string }
+const { value } = Astro.props;
+const document = Markdoc.parse(value || '');
+for (const node of document.walk()) {
+  if (node.type === 'image' || node.type === 'tag') node.type = 'comment';
+  if (node.type === 'link') node.attributes.href = safeUrl(node.attributes.href) ?? '';
+}
+const content = Markdoc.transform(document);
+---
+{value?.trim() && <div class="prose" set:html={Markdoc.renderers.html(Markdoc.Tag.isTag(content) ? content.children : content)} />}

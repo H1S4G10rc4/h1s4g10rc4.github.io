@@ -7,7 +7,7 @@
 * { box-sizing: border-box; }
 body { margin: 0; line-height: 1.7; overflow-wrap: anywhere; }
 .sheet { max-width: 52rem; margin: 0 auto; padding: 0 1.25rem; }
-nav { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; padding: 1rem 0; }
+nav { display: flex; flex-wrap: wrap; gap: .5rem clamp(.6rem, 3vw, 1.25rem); padding: 1rem 0; }
 nav a { color: inherit; }
 nav a[aria-current] { font-weight: 600; }
 a { color: #164f96; text-underline-offset: .15em; }
@@ -22,7 +22,6 @@ h3 { font-size: 1rem; }
 .introduction, .page-intro { padding: 1.5rem 0; }
 .introduction > * + *, .page-intro > * + * { margin-top: .65rem; }
 .position span { display: block; }
-.multiline { white-space: pre-line; }
 .contact, .entries, .post-list { list-style: none; padding: 0; }
 .contact, .metadata, .section-heading { display: flex; flex-wrap: wrap; gap: .3rem 1rem; align-items: baseline; }
 figure { margin-bottom: 1.5rem; }
@@ -33,7 +32,6 @@ figcaption { margin-top: .4rem; }
 .quiet-link { display: inline-block; }
 .register, .journal { padding: 1rem 0; }
 .register h2, .section-heading { margin-bottom: .5rem; }
-.interests ul { padding-left: 1.3rem; margin-bottom: .5rem; }
 .entries li + li, .post-list li + li { margin-top: 1rem; }
 .post-list li { display: flex; align-items: baseline; gap: .25rem 1rem; flex-wrap: wrap; }
 .article { max-width: 44rem; }
@@ -43,3 +41,8 @@ figcaption { margin-top: .4rem; }
 .prose blockquote { border-left: 2px solid #ccc; margin-left: 0; padding-left: 1rem; }
 .prose .katex-display { overflow-x: auto; overflow-y: hidden; padding: .3em 0; }
 footer { margin: 2.5rem 0 1.5rem; }
+.entries .prose, .entries figure { margin-top: .45rem; }
+.prose ul, .prose ol { padding-left: 1.5rem; }
+@media (max-width: 380px) {
+  nav { font-size: .9rem; }
+}

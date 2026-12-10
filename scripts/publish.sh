@@ -16,7 +16,7 @@ shopt -s nocasematch
 paths=()
 while IFS= read -r -d '' path; do
   case "$path" in
-    content/pages/home.json|content/pages/research.json|content/pages/about.json|content/posts/*/index.mdoc)
+    content/pages/home.json|content/pages/dev.json|content/pages/research.json|content/pages/about.json|content/posts/*/index.mdoc)
       paths+=("$path") ;;
     content/posts/*/*|public/media/*)
       if [[ "$path" =~ \.(png|jpe?g|gif|webp|avif|svg|bmp|tiff?|ico)$ ]]; then

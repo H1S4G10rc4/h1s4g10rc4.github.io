@@ -1,0 +1,14 @@
+---
+import Page from '../layouts/Page.astro';
+import Entries from '../components/Entries.astro';
+import Text from '../components/Text.astro';
+import { sections } from '../lib/sections';
+import { pageData } from '../lib/pages';
+const dev = pageData('dev');
+---
+<Page active="Dev" title="Dev">
+  <div id="document">
+    <header class="page-intro"><h1>Dev</h1><Text value={dev.overview} /></header>
+    <Entries title={sections.dev.projects} items={dev.projects} empty="開発実績は準備中です。" />
+  </div>
+</Page>

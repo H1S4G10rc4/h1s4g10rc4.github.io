@@ -2,12 +2,17 @@
 import Page from '../layouts/Page.astro';
 import Figure from '../components/Figure.astro';
 import Entries from '../components/Entries.astro';
-import research from '../../content/pages/research.json';
+import Text from '../components/Text.astro';
+import { sections } from '../lib/sections';
+import { pageData } from '../lib/pages';
+const research = pageData('research');
 ---
 <Page active="Research" title="Research">
-  <header class="page-intro"><h1>Research</h1>{research.overview && <p class="multiline">{research.overview}</p>}</header>
-  <Figure figure={research.figure} />
-  <Entries title="研究テーマ" items={research.themes} empty="研究テーマは準備中です。" />
-  <Entries title="論文・プレプリント" items={research.publications} />
-  <Entries title="学会発表" items={research.talks} />
+  <div id="document">
+    <header class="page-intro"><h1>Research</h1><Text value={research.overview} /></header>
+    <Figure figure={research.figure} />
+    <Entries title={sections.research.themes} items={research.themes} empty="研究テーマは準備中です。" />
+    <Entries title={sections.research.publications} items={research.publications} />
+    <Entries title={sections.research.talks} items={research.talks} />
+  </div>
 </Page>

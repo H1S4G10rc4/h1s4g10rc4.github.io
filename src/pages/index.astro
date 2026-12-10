@@ -1,23 +1,29 @@
 ---
 import Page from '../layouts/Page.astro';
+import Entries from '../components/Entries.astro';
+import Text from '../components/Text.astro';
 import PostList from '../components/PostList.astro';
-import home from '../../content/pages/home.json';
 import { allPosts, href, isDraft } from '../lib/site';
+import { interests, safeUrl, sections } from '../lib/sections';
+import { pageData } from '../lib/pages';
+const home = pageData('home');
 const recent = (await allPosts()).filter(post => !isDraft(post)).slice(0, 3);
+const areas = interests(home.interests);
+const links = home.links ?? [];
 ---
 <Page active="Home">
-  <section class="introduction">
-    <h1>{home.name || '準備中'}</h1>
-    {home.roman && <p class="roman" lang="en">{home.roman}</p>}
-    {(home.role || home.affiliation) && <p class="position">{home.affiliation && <span>{home.affiliation}</span>}{home.role && <span>{home.role}</span>}</p>}
-    {home.bio && <p class="bio multiline">{home.bio}</p>}
-    {home.links?.length > 0 && <ul class="contact">{home.links.map((link: {label: string; url: string}) => <li><a href={link.url}>{link.label}</a></li>)}</ul>}
-    <a class="quiet-link" href={href('about/')}>経歴・プロフィール</a>
-  </section>
-  {home.interests?.length > 0 && <section class="register interests">
-    <h2>Research interests</h2>
-    <div><ul>{home.interests.map(interest => <li>{interest}</li>)}</ul><a class="quiet-link" href={href('research/')}>研究について</a></div>
-  </section>}
+  <div id="document">
+    <section class="introduction">
+      <h1>{home.name || '準備中'}</h1>
+      {home.roman && <p lang="en">{home.roman}</p>}
+      {(home.role || home.affiliation) && <p class="position">{home.affiliation && <span>{home.affiliation}</span>}{home.role && <span>{home.role}</span>}</p>}
+      <Text value={home.bio} />
+      {links.length > 0 && <ul class="contact">{links.map(link => <li><a href={safeUrl(link.url)}>{link.label}</a></li>)}</ul>}
+      <a class="quiet-link" href={href('about/')}>経歴・プロフィール</a>
+    </section>
+    <Entries title={sections.home.interests} items={areas} />
+    {areas.length > 0 && <a class="quiet-link" href={href('research/')}>研究について</a>}
+  </div>
   {recent.length > 0 && <section class="journal">
     <div class="section-heading"><h2>Recent posts</h2><a class="quiet-link" href={href('blog/')}>記事一覧</a></div>
     <PostList posts={recent} />

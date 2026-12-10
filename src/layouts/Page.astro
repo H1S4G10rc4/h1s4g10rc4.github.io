@@ -1,10 +1,11 @@
 ---
-import home from '../../content/pages/home.json';
 import { href } from '../lib/site';
 import '../styles/site.css';
+import { pageData } from '../lib/pages';
+const home = pageData('home');
 interface Props { title?: string; active: string; description?: string; }
 const { title, active, description = home.bio } = Astro.props;
-const pages = [['Home', ''], ['Research', 'research/'], ['About', 'about/'], ['Blog', 'blog/']];
+const pages = [['Home', ''], ['About', 'about/'], ['Research', 'research/'], ['Dev', 'dev/'], ['Blog', 'blog/']];
 ---
 <!doctype html>
 <html lang="ja">
@@ -22,6 +23,18 @@ const pages = [['Home', ''], ['Research', 'research/'], ['About', 'about/'], ['B
           {pages.map(([name, path]) => <a href={href(path)} aria-current={active === name ? 'page' : undefined}>{name}</a>)}
         </nav>
       </header>
+      {import.meta.env.DEV && <div id="studio" data-page={active.toLowerCase()}>
+        <a href="?edit">このページを編集</a>
+        <a href="/keystatic/" style="margin-left:1rem">管理画面</a>
+        <script is:inline type="module">
+          if (new URLSearchParams(location.search).has('edit')) {
+            import('/src/studio/editor.jsx').catch(error => {
+              console.error(error);
+              document.querySelector('#studio').append('編集画面を読み込めませんでした。ページを再読み込みしてください。');
+            });
+          }
+        </script>
+      </div>}
       <main id="main"><slot /></main>
       <footer><a href="#main">ページの先頭へ</a></footer>
     </div>

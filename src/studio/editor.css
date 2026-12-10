@@ -1,0 +1,63 @@
+#studio {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: white;
+  padding: .6rem 0;
+  border-bottom: 1px solid #ccc;
+  font-size: .9rem;
+}
+.studio-actions, .format, .item-actions, .dates {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem .6rem;
+}
+.studio-actions { margin-bottom: .35rem; }
+.studio-actions output { flex: 1; text-align: right; }
+.studio-actions output[data-error] { color: #9d2017; flex-basis: 100%; }
+#studio button, #document button {
+  color: #164f96;
+  font: inherit;
+  font-size: .88rem;
+  padding: .15rem .35rem;
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+:is(#studio, #document) button:is(:hover, :focus-visible, [aria-pressed=true]) { background: #ecf2fc; border-color: #c0d0e7; }
+:is(#studio, #document) button:disabled { color: #808080; cursor: default; background: none; border-color: transparent; }
+#document input:not([type=file]), #studio input {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  padding: .1rem 0;
+  min-width: 0;
+}
+#document :is(input, .writing):hover { background: #f8f8f8; }
+#document :is(input, .ProseMirror):focus { outline: 1px solid #b4c9ed; outline-offset: 3px; }
+#document .ProseMirror { min-height: 1.7em; outline: none; }
+#document .ProseMirror > * + * { margin-top: 1em; }
+#document .ProseMirror ul, #document .ProseMirror ol { padding-left: 1.5rem; }
+#document .writing { position: relative; margin: .45rem 0; }
+#document .ProseMirror-placeholder { display: none; }
+#document .ProseMirror img.ProseMirror-separator { display: inline; width: 0; height: 0; }
+#document .writing:has(.ProseMirror-placeholder)::before {
+  position: absolute;
+  pointer-events: none;
+  content: attr(data-placeholder);
+  color: #747474;
+}
+#document .formula { cursor: pointer; }
+#document .item-actions { font-size: .85rem; margin: .35rem 0; }
+#document .edit-row { margin-bottom: 1rem; }
+#document .figure-edit img { max-height: 24rem; margin-bottom: .5rem; }
+#document .dates label { font-size: .9rem; }
+#document .post-body .ProseMirror { min-height: 15rem; }
+#document input[type=file] { max-width: 100%; }
+#document pre { white-space: pre-wrap; }
+#document .ProseMirror, #document input { scroll-margin-top: 11rem; }
