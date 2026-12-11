@@ -85,6 +85,8 @@ export async function openDocument(page, pathname) {
   const files = await tree();
   const source = decoder.decode(await read(path, files));
   const assets = new Map();
+  const media = 'public/media/inline/' + page;
+  const images = new Map();
   let data;
   let body;
   let field;
@@ -112,10 +114,19 @@ export async function openDocument(page, pathname) {
     data = JSON.parse(source);
     if (page === 'home') data.interests = interests(data.interests);
     if (page === 'research') tracked = researchImages(data);
+    // Only manage images that this page itself referenced when it was opened.
+    await Promise.all([...files.keys()].filter(path =>
+      path.startsWith(media + '/') && source.includes(path.slice('public'.length))
+    ).map(async path => {
+      const name = path.slice(media.length + 1);
+      if (!imageName.test(name)) return;
+      images.set(name, await read(path, files));
+      tracked.add(path);
+    }));
   }
 
   const document = {
-    data, body, assets,
+    data, body, assets, page, media, images,
     async save() {
       validate(data);
       let content;
@@ -130,8 +141,16 @@ export async function openDocument(page, pathname) {
           if (assets.get(folder + name) !== bytes) pending.set(folder + name, bytes);
         }
       } else {
-        content = encoder.encode(JSON.stringify(data, null, 2) + '\n');
+        const json = JSON.stringify(data, null, 2) + '\n';
+        content = encoder.encode(json);
         for (const name of referenced) if (assets.has(name)) pending.set(name, assets.get(name));
+        for (const [name, bytes] of images) {
+          if (!imageName.test(name)) throw new Error('画像のファイル名または形式を確認してください。');
+          const path = media + '/' + name;
+          if (!json.includes(path.slice('public'.length))) continue;
+          referenced.add(path);
+          if (!tracked.has(path)) pending.set(path, bytes);
+        }
       }
       const deletions = [...tracked].filter(name => !referenced.has(name)).map(path => ({ path }));
       const additions = Array.from(pending, ([name, bytes]) => addition(name, bytes));

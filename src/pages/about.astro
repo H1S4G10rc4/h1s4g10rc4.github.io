@@ -2,22 +2,24 @@
 import Page from '../layouts/Page.astro';
 import Entries from '../components/Entries.astro';
 import Text from '../components/Text.astro';
-import { sections } from '../lib/sections';
+import { pageTitles, sections } from '../lib/sections';
 import { pageData } from '../lib/pages';
 const about = pageData('about');
+const headings = about.headings;
+const title = headings?.title || pageTitles.about;
 const home = pageData('home');
 ---
-<Page active="About" title="経歴">
+<Page active="About" title={title}>
   <div id="document">
     <header class="page-intro">
-      <h1>経歴</h1>
+      <h1>{title}</h1>
       {(home.name || home.roman) && <p>{[home.name, home.roman].filter(Boolean).join(' / ')}</p>}
       <Text value={about.overview} />
     </header>
     {!about.overview && !about.history?.length && <p class="muted">経歴は準備中です。</p>}
-    <Entries title={sections.about.history} items={about.history} />
-    <Entries title={sections.about.skills} items={about.skills} />
-    <Entries title={sections.about.interests} items={about.interests} />
-    <Entries title={sections.about.other} items={about.other} />
+    <Entries title={headings?.history || sections.about.history} items={about.history} />
+    <Entries title={headings?.skills || sections.about.skills} items={about.skills} />
+    <Entries title={headings?.interests || sections.about.interests} items={about.interests} />
+    <Entries title={headings?.other || sections.about.other} items={about.other} />
   </div>
 </Page>

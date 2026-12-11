@@ -19,6 +19,6 @@ type Pages = {
 };
 
 // A preview can arrive before Vite invalidates an imported JSON module.
-export function pageData<Name extends keyof Pages>(name: Name): Pages[Name] {
+export function pageData<Name extends keyof Pages>(name: Name): Pages[Name] & { headings?: Record<string, string> } {
   return JSON.parse(readFileSync('content/pages/' + name + '.json', 'utf8'));
 }

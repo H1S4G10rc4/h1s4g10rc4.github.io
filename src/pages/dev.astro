@@ -2,14 +2,16 @@
 import Page from '../layouts/Page.astro';
 import Entries from '../components/Entries.astro';
 import Text from '../components/Text.astro';
-import { sections } from '../lib/sections';
+import { pageTitles, sections } from '../lib/sections';
 import { pageData } from '../lib/pages';
 const dev = pageData('dev');
+const headings = dev.headings;
+const title = headings?.title || pageTitles.dev;
 ---
-<Page active="Dev" title="開発">
+<Page active="Dev" title={title}>
   <div id="document">
-    <header class="page-intro"><h1>開発</h1><Text value={dev.overview} /></header>
+    <header class="page-intro"><h1>{title}</h1><Text value={dev.overview} /></header>
     {!dev.overview && !dev.projects?.length && <p class="muted">開発実績は準備中です。</p>}
-    <Entries title={sections.dev.projects} items={dev.projects} />
+    <Entries title={headings?.projects || sections.dev.projects} items={dev.projects} />
   </div>
 </Page>

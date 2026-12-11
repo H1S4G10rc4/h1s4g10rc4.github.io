@@ -6,8 +6,6 @@ import { undo, redo } from 'prosemirror-history';
 import { richOptions, safeUrl } from '../lib/sections';
 import 'prosemirror-view/style/prosemirror.css';
 
-const rich = fields.markdoc.inline({ label: '本文', options: richOptions });
-
 function link(view) {
   const { state } = view;
   const { $from, empty } = state.selection;
@@ -51,11 +49,14 @@ function formulaProps(tex) {
   return { props: { value: { tex }, extraFiles: [] } };
 }
 
-export function RichText({ item, field, label, article, onChange, activate }) {
+export function RichText({ model, item, field, label, article, onChange, activate }) {
   const mount = useRef(null);
   useLayoutEffect(() => {
+    const rich = fields.markdoc.inline({
+      label, options: richOptions(field === 'bio' ? undefined : model.page),
+    });
     const state = article?.body ?? rich.parse(item[field] || '', {
-      slug: undefined, other: new Map(), external: new Map(),
+      slug: undefined, other: new Map(), external: new Map([[model.media, model.images]]),
     });
     const view = new EditorView(mount.current, {
       state,
@@ -64,6 +65,16 @@ export function RichText({ item, field, label, article, onChange, activate }) {
       handleDOMEvents: {
         focus(editor) { activate(editor); },
         compositionend() { queueMicrotask(onChange); },
+        dblclick(editor, event) {
+          if (!event.target.matches('img[data-filename]')) return false;
+          const pos = editor.posAtDOM(event.target, 0);
+          const node = editor.state.doc.nodeAt(pos);
+          if (node?.type.name !== 'image') return false;
+          event.preventDefault();
+          const alt = window.prompt('画像の代替テキスト', node.attrs.alt || '');
+          if (alt !== null) editor.dispatch(editor.state.tr.setNodeMarkup(pos, undefined, { ...node.attrs, alt }));
+          return true;
+        },
       },
       handleKeyDown(editor, event) {
         if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
@@ -78,12 +89,16 @@ export function RichText({ item, field, label, article, onChange, activate }) {
         if (this.hasFocus()) activate(this);
         if (!transaction.docChanged) return;
         if (article) article.body = next;
-        else item[field] = rich.serialize(next, { slug: undefined }).value;
+        else {
+          const { value, external } = rich.serialize(next, { slug: undefined });
+          item[field] = value;
+          for (const [name, bytes] of external.get(model.media) || []) model.images.set(name, bytes);
+        }
         if (!this.composing) onChange();
       },
     });
     return () => view.destroy();
-  }, [item, field, article]);
+  }, [model, item, field, article]);
   return <div className="writing" data-placeholder={label} ref={mount} />;
 }
 
@@ -94,8 +109,8 @@ export function FormatBar({ view, article }) {
     active.focus();
     action(active.state, active.dispatch, active);
   }
-  function tool(label, callback, pressed) {
-    return <button type="button" disabled={!active} aria-pressed={pressed} onMouseDown={event => event.preventDefault()}
+  function tool(label, callback, pressed, disabled = false) {
+    return <button type="button" disabled={!active || disabled} aria-pressed={pressed} onMouseDown={event => event.preventDefault()}
       onClick={callback}>{label}</button>;
   }
   function mark(label, name) {
@@ -109,6 +124,7 @@ export function FormatBar({ view, article }) {
   function block(name, attrs) {
     command(setBlockType(active.state.schema.nodes[name], attrs));
   }
+  const current = active?.state.selection.$from.parent;
   function insertFormula(name) {
     const value = window.prompt('数式（LaTeX）');
     if (!value) return;
@@ -119,8 +135,9 @@ export function FormatBar({ view, article }) {
   return <div className="format" role="toolbar" aria-label="本文の書式">
     {tool('元に戻す', () => command(undo))}
     {tool('やり直す', () => command(redo))}
-    {tool('本文', () => block('paragraph'))}
-    {tool('見出し', () => block('heading', { level: 2 }))}
+    {tool('本文', () => block('paragraph'), current?.type.name === 'paragraph')}
+    {tool('見出し', () => block('heading', { level: 2 }), current?.attrs.level === 2)}
+    {tool('小見出し', () => block('heading', { level: 3 }), current?.attrs.level === 3)}
     {mark('太字', 'bold')}
     {mark('斜体', 'italic')}
     {tool('リンク', () => link(active))}
@@ -129,11 +146,11 @@ export function FormatBar({ view, article }) {
       command(list.spec.insertMenu.command(list));
     })}
     {tool('コード', () => block('code_block'))}
+    {tool('画像', () => {
+      const image = active.state.schema.nodes.image;
+      command(image.spec.insertMenu.command(image));
+    }, undefined, !active?.state.schema.nodes.image)}
     {article && <>
-      {tool('画像', () => {
-        const image = active.state.schema.nodes.image;
-        command(image.spec.insertMenu.command(image));
-      })}
       {tool('文中数式', () => insertFormula('math'))}
       {tool('独立数式', () => insertFormula('equation'))}
     </>}

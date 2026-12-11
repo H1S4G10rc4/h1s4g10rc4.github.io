@@ -27,7 +27,7 @@
 }
 :is(#studio, #document) button:is(:hover, :focus-visible, [aria-pressed=true]) { background: #ecf2fc; border-color: #c0d0e7; }
 :is(#studio, #document) button:disabled { color: #808080; cursor: default; background: none; border-color: transparent; }
-#document input:not([type=file]), #studio input {
+#document input:not([type=file]), #recent-title input, #studio input {
   box-sizing: border-box;
   display: block;
   width: 100%;
@@ -39,7 +39,7 @@
   min-width: 0;
 }
 #document :is(input, .writing):hover { background: #f8f8f8; }
-#document :is(input, .ProseMirror):focus { outline: 1px solid #b4c9ed; outline-offset: 3px; }
+#recent-title input:focus, #document :is(input, .ProseMirror):focus { outline: 1px solid #b4c9ed; outline-offset: 3px; }
 #document .ProseMirror { min-height: 1.7em; outline: none; }
 #document .ProseMirror > * + * { margin-top: 1em; }
 #document .ProseMirror ul, #document .ProseMirror ol { padding-left: 1.5rem; }
@@ -79,3 +79,6 @@
 @media (max-width: 40rem) {
   #document .profile > div, #document .edit-links { flex: auto; max-width: none; }
 }
+#document .ProseMirror img[data-filename] { display: block; max-height: 32rem; margin-block: .75em; }
+#document .ProseMirror img.ProseMirror-selectednode { outline: 2px solid var(--link); }
+#document .ProseMirror :is(h2, h3) { font-family: inherit; }

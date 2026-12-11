@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useReducer, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createPortal } from 'react-dom';
-import { sections } from '../lib/sections';
+import { pageTitles, recentTitle, sections } from '../lib/sections';
 import { newDraft, openDocument } from './storage';
 import { FormatBar, RichText } from './RichText';
 import './editor.css';
@@ -11,7 +11,9 @@ const page = studio.dataset.page;
 const mount = document.getElementById('document');
 const current = location.pathname;
 const aboutName = document.querySelector('.page-intro > p')?.textContent;
-const isPost = page === 'blog' && Boolean(mount);
+const isPost = page === 'blog' && mount.matches('article');
+const blogIndex = page === 'blog' && !isPost;
+const recent = document.getElementById('recent-title');
 const Editing = createContext(null);
 
 function Field({ item, name, label, type = 'text', ...rest }) {
@@ -26,9 +28,23 @@ function Field({ item, name, label, type = 'text', ...rest }) {
     }} onCompositionEnd={change} {...rest} />;
 }
 
+function Heading({ name, fallback }) {
+  const { model, activate, change } = useContext(Editing);
+  return <input aria-label={fallback + 'の見出し'} placeholder={fallback}
+    defaultValue={model.data.headings?.[name] || fallback}
+    onFocus={() => activate(null)} onCompositionEnd={change}
+    onChange={event => {
+      const headings = model.data.headings ??= {};
+      const value = event.target.value.trim();
+      if (value && value !== fallback) headings[name] = value;
+      else delete headings[name];
+      if (!event.nativeEvent.isComposing) change();
+    }} />;
+}
+
 function Paragraph({ item, name = 'detail', label = '説明', article }) {
-  const { activate, change } = useContext(Editing);
-  return <RichText item={item} field={name} article={article} label={label}
+  const { model, activate, change } = useContext(Editing);
+  return <RichText model={model} item={item} field={name} article={article} label={label}
     activate={activate} onChange={change} />;
 }
 
@@ -94,7 +110,9 @@ function Entries({ data, name, title }) {
     update();
   }
   return <section className={contact ? 'edit-links' : 'register'}>
-    {!contact && <h2>{title}</h2>}
+    {!contact && <h2><Heading name={name} fallback={title} /></h2>}
+    {page === 'home' && name === 'interests' &&
+      <p className="muted quiet-link">説明の全文と画像は研究ページに表示されます。</p>}
     {items.map((item, i) => <div className="edit-row" key={rowKey(item)} id={rowKey(item)}>
       {!simple && <div className="mono"><Field item={item} name="period" label="時期・年" /></div>}
       <h3><Field item={item} name={contact ? 'label' : 'title'} label={label} /></h3>
@@ -125,6 +143,7 @@ function Entries({ data, name, title }) {
 }
 
 function FixedPage({ data, shared }) {
+  if (blogIndex) return <h1><Heading name="blog" fallback={pageTitles.blog} /></h1>;
   return <>
     {page === 'home' ? <section className="introduction">
       <header className="profile">
@@ -142,7 +161,7 @@ function FixedPage({ data, shared }) {
       </header>
       <Paragraph item={data} name="bio" label="自己紹介" />
     </section> : <header className="page-intro">
-      <h1>{document.querySelector('nav [aria-current]').textContent}</h1>
+      <h1><Heading name="title" fallback={pageTitles[page]} /></h1>
       {page === 'about' && aboutName && <p>{aboutName}</p>}
       <Paragraph item={data} name="overview" label="紹介文" />
       {page === 'research' && data.figure?.image && <Picture item={data} />}
@@ -260,17 +279,20 @@ function Editor({ model, home }) {
   return <Editing.Provider value={context(model)}>
     <div className="studio-actions">
       <button onClick={save}>保存</button>
+      {blogIndex && <NewDraft save={save} />}
       <a href={current}>プレビュー</a>
       <a href="/keystatic/">管理画面</a>
       <output role="status" data-error={error || undefined}>{error || status}</output>
     </div>
-    <FormatBar view={active.view} article={isPost} />
+    {!blogIndex && <FormatBar view={active.view} article={isPost} />}
+    {recent && createPortal(<Heading name="recent" fallback={recentTitle} />, recent)}
     {createPortal(isPost ? <Article model={model} /> : <FixedPage data={model.data} shared={home && context(home)} />, mount)}
   </Editing.Provider>;
 }
 
-function BlogIndex() {
+function NewDraft({ save }) {
   async function create() {
+    if (!await save()) return;
     const slug = window.prompt('新しい下書きのURL用の名前を入力してください（例：first-post）。');
     if (!slug) return;
     try {
@@ -285,27 +307,20 @@ function BlogIndex() {
       location.reload();
     } catch (error) { window.alert(error.message); }
   }
-  return <div className="studio-actions">
-    <button onClick={create}>下書きを作成</button>
-    <a href={current}>プレビュー</a>
-    <a href="/keystatic/">管理画面</a>
-  </div>;
+  return <button onClick={create}>下書きを作成</button>;
 }
 
 async function start() {
   document.querySelectorAll('nav a, .post-list a').forEach(link => { link.search = '?edit'; });
   const root = createRoot(studio);
-  if (page === 'blog' && !isPost) {
-    root.render(<BlogIndex />);
-    return;
-  }
   try {
     // Both pages edit the same interests in the home document.
     const [model, home] = await Promise.all([
-      openDocument(page, current),
+      openDocument(blogIndex ? 'home' : page, current),
       page === 'research' ? openDocument('home', '/') : null,
     ]);
     mount.replaceChildren();
+    recent?.replaceChildren();
     root.render(<Editor model={model} home={home} />);
   } catch (error) {
     root.render(<p role="alert">{error.message} <a href="/keystatic/">管理画面</a></p>);

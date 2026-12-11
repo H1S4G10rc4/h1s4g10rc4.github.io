@@ -20,7 +20,7 @@ const { title, items = [], anchor, previewAt } = Astro.props;
       {item.period && <span class="mono">{item.period}</span>}
       <h3>{safeUrl(item.url) ? <a href={item.url}>{item.title}</a> : item.title}</h3>
       <Text value={item.detail} more={previewAt && id ? previewAt + '#' + id : undefined} />
-      <Figure figure={item.figure} />
+      {!previewAt && <Figure figure={item.figure} />}
     </li>;
   })}</ul>
 </section>}

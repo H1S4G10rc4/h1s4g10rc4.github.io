@@ -4,7 +4,7 @@ import Entries from '../components/Entries.astro';
 import Text from '../components/Text.astro';
 import PostList from '../components/PostList.astro';
 import { allPosts, href, isDraft } from '../lib/site';
-import { interests, safeUrl, sections } from '../lib/sections';
+import { interests, recentTitle, safeUrl, sections } from '../lib/sections';
 import { pageData } from '../lib/pages';
 const home = pageData('home');
 const recent = (await allPosts()).filter(post => !isDraft(post)).slice(0, 3);
@@ -29,12 +29,12 @@ const links = home.links?.filter(link => safeUrl(link.url)) ?? [];
           {links.map(link => <li><a href={link.url}>{link.label}</a></li>)}
         </ul>}
       </header>
-      <Text value={home.bio} />
+      <Text value={home.bio} hideImages />
     </section>
-    <Entries title={sections.home.interests} items={areas} anchor="interest" previewAt={href('research/')} />
+    <Entries title={home.headings?.interests || sections.home.interests} items={areas} anchor="interest" previewAt={href('research/')} />
   </div>
   {recent.length > 0 && <section class="journal">
-    <div class="section-heading"><h2>最近の記事</h2><a class="quiet-link" href={href('blog/')}>記事一覧</a></div>
+    <div class="section-heading"><h2 id="recent-title">{home.headings?.recent || recentTitle}</h2><a class="quiet-link" href={href('blog/')}>記事一覧</a></div>
     <PostList posts={recent} />
   </section>}
 </Page>

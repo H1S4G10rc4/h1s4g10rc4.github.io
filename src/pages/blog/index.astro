@@ -2,8 +2,11 @@
 import Page from '../../layouts/Page.astro';
 import PostList from '../../components/PostList.astro';
 import { allPosts } from '../../lib/site';
+import { pageData } from '../../lib/pages';
+import { pageTitles } from '../../lib/sections';
+const title = pageData('home').headings?.blog || pageTitles.blog;
 ---
-<Page active="Blog" title="ブログ">
-  <header class="page-intro"><h1>ブログ</h1></header>
+<Page active="Blog" title={title}>
+  <header class="page-intro" id="document"><h1>{title}</h1></header>
   <PostList posts={await allPosts()} />
 </Page>
