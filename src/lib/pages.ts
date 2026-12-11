@@ -13,7 +13,7 @@ type Pages = {
     siteTitle: string; name?: string; roman?: string; role?: string; affiliation?: string;
     bio?: string; interests?: (Entry | string)[]; links?: { label: string; url: string }[];
   };
-  about: { overview?: string; history?: Entry[]; skills?: Entry[]; interests?: Entry[]; other?: Entry[] };
+  about: { overview?: string; history?: Entry[]; skills?: Entry[] };
   research: { overview?: string; themes?: Entry[]; figure?: Figure; publications?: Entry[]; talks?: Entry[] };
   dev: { overview?: string; projects?: Entry[] };
 };

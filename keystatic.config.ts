@@ -81,7 +81,6 @@ export default config({
       schema: {
         headings: headings({ title: 'ページの見出し', ...sections.about }),
         overview: rich('紹介文', 'about'), history: entries('about', '学歴・研究歴・職歴'), skills: entries('about', sections.about.skills),
-        interests: entries('about', sections.about.interests), other: entries('about', sections.about.other),
       },
     }),
     dev: singleton({
