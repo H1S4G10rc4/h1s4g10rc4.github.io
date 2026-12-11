@@ -9,15 +9,18 @@ interface Item {
   url?: string | null;
   figure?: { image?: string | null; alt?: string; caption?: string };
 }
-interface Props { title: string; items?: Item[]; empty?: string }
-const { title, items = [], empty } = Astro.props;
+interface Props { title: string; items?: Item[]; anchor?: string; previewAt?: string }
+const { title, items = [], anchor, previewAt } = Astro.props;
 ---
-{(items.length > 0 || empty) && <section class="register">
+{items.length > 0 && <section class="register">
   <h2>{title}</h2>
-  {items.length ? <ul class="entries">{items.map(item => <li>
-    {item.period && <span class="mono">{item.period}</span>}
-    <h3>{safeUrl(item.url) ? <a href={item.url}>{item.title}</a> : item.title}</h3>
-    <Text value={item.detail} />
-    <Figure figure={item.figure} />
-  </li>)}</ul> : <p class="muted">{empty}</p>}
+  <ul class="entries">{items.map((item, index) => {
+    const id = anchor && anchor + '-' + (index + 1);
+    return <li id={id}>
+      {item.period && <span class="mono">{item.period}</span>}
+      <h3>{safeUrl(item.url) ? <a href={item.url}>{item.title}</a> : item.title}</h3>
+      <Text value={item.detail} more={previewAt && id ? previewAt + '#' + id : undefined} />
+      <Figure figure={item.figure} />
+    </li>;
+  })}</ul>
 </section>}

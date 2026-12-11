@@ -6,9 +6,10 @@ import { sections } from '../lib/sections';
 import { pageData } from '../lib/pages';
 const dev = pageData('dev');
 ---
-<Page active="Dev" title="Dev">
+<Page active="Dev" title="開発">
   <div id="document">
-    <header class="page-intro"><h1>Dev</h1><Text value={dev.overview} /></header>
-    <Entries title={sections.dev.projects} items={dev.projects} empty="開発実績は準備中です。" />
+    <header class="page-intro"><h1>開発</h1><Text value={dev.overview} /></header>
+    {!dev.overview && !dev.projects?.length && <p class="muted">開発実績は準備中です。</p>}
+    <Entries title={sections.dev.projects} items={dev.projects} />
   </div>
 </Page>

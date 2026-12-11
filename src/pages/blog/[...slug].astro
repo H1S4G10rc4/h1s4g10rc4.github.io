@@ -11,7 +11,7 @@ const { Content } = await render(post);
 <Page active="Blog" title={post.data.title}>
   <article class="article" id="document">
     <header class="page-intro">
-      <a class="quiet-link" href={href('blog/')}>← Blog</a>
+      <a class="quiet-link" href={href('blog/')}>記事一覧に戻る</a>
       <h1>{post.data.title}</h1>
       <div class="metadata">
         {isDraft(post) && <span>下書き</span>}

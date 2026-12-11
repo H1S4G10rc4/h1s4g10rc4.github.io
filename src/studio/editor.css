@@ -61,3 +61,21 @@
 #document input[type=file] { max-width: 100%; }
 #document pre { white-space: pre-wrap; }
 #document .ProseMirror, #document input { scroll-margin-top: 11rem; }
+#document .profile > div { flex: 1 1 25rem; min-width: 0; }
+#document .name > h1, #document .name > input { flex: 1 1 9rem; min-width: 0; }
+#document .name > h1 { flex-grow: 0; }
+#document .name > input { color: var(--muted); }
+#document .edit-links { flex: 1 1 15rem; max-width: 21rem; min-width: 0; }
+#document .edit-links .edit-row {
+  display: grid;
+  grid-template-columns: minmax(4.5rem, 30%) 1fr;
+  align-items: baseline;
+  gap: 0 .55rem;
+  margin-bottom: .2rem;
+}
+#document .edit-links h3 { font-size: .92rem; }
+#document .edit-links .item-actions { grid-column: 1 / -1; margin: 0; }
+#document .edit-links .quiet-link, #document .edit-links h3 { min-width: 0; }
+@media (max-width: 40rem) {
+  #document .profile > div, #document .edit-links { flex: auto; max-width: none; }
+}

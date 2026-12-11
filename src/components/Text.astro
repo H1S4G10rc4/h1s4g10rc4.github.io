@@ -1,9 +1,12 @@
 ---
 import Markdoc from '@markdoc/markdoc';
 import { safeUrl } from '../lib/sections';
-interface Props { value?: string }
-const { value } = Astro.props;
+interface Props { value?: string; more?: string }
+const { value, more } = Astro.props;
 const document = Markdoc.parse(value || '');
+// Use whole Markdoc blocks so formatting and links survive the excerpt.
+const excerpt = more && document.children.length > 1 && document.children[0].type === 'paragraph';
+if (excerpt) document.children = document.children.slice(0, 1);
 for (const node of document.walk()) {
   if (node.type === 'image' || node.type === 'tag') node.type = 'comment';
   if (node.type === 'link') node.attributes.href = safeUrl(node.attributes.href) ?? '';
@@ -11,3 +14,4 @@ for (const node of document.walk()) {
 const content = Markdoc.transform(document);
 ---
 {value?.trim() && <div class="prose" set:html={Markdoc.renderers.html(Markdoc.Tag.isTag(content) ? content.children : content)} />}
+{excerpt && <a class="quiet-link continue" href={more}>研究ページで続きを読む</a>}

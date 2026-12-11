@@ -51,7 +51,7 @@ export default config({
   ui: { brand: { name: '個人サイト' }, navigation: { ページ: ['home', 'about', 'research', 'dev'], ブログ: ['drafts', 'posts'] } },
   singletons: {
     home: singleton({
-      label: 'Home · プロフィール', path: 'content/pages/home', format: 'json', previewUrl: '/',
+      label: 'ホーム・プロフィール', path: 'content/pages/home', format: 'json', previewUrl: '/',
       schema: {
         siteTitle: required('サイト名（ブラウザのタブに表示）'), name: text('表示名'), roman: text('英字表記など'),
         role: text('肩書き'), affiliation: text('所属'), bio: rich('自己紹介'),
@@ -63,21 +63,21 @@ export default config({
       },
     }),
     research: singleton({
-      label: 'Research · 研究', path: 'content/pages/research', format: 'json', previewUrl: '/research/',
+      label: '研究', path: 'content/pages/research', format: 'json', previewUrl: '/research/',
       schema: {
         overview: rich('研究概要'), themes: entries(sections.research.themes, true), figure: figure('research'),
         publications: entries('論文・プレプリント'), talks: entries('学会発表'),
       },
     }),
     about: singleton({
-      label: 'About · 経歴', path: 'content/pages/about', format: 'json', previewUrl: '/about/',
+      label: '経歴', path: 'content/pages/about', format: 'json', previewUrl: '/about/',
       schema: {
         overview: rich('紹介文'), history: entries('学歴・研究歴・職歴'), skills: entries(sections.about.skills),
         interests: entries(sections.about.interests), other: entries(sections.about.other),
       },
     }),
     dev: singleton({
-      label: 'Dev · 開発', path: 'content/pages/dev', format: 'json', previewUrl: '/dev/',
+      label: '開発', path: 'content/pages/dev', format: 'json', previewUrl: '/dev/',
       schema: { overview: rich('開発の概要'), projects: entries(sections.dev.projects) },
     }),
   },

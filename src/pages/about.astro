@@ -7,14 +7,15 @@ import { pageData } from '../lib/pages';
 const about = pageData('about');
 const home = pageData('home');
 ---
-<Page active="About" title="About">
+<Page active="About" title="経歴">
   <div id="document">
     <header class="page-intro">
-      <h1>About</h1>
+      <h1>経歴</h1>
       {(home.name || home.roman) && <p>{[home.name, home.roman].filter(Boolean).join(' / ')}</p>}
       <Text value={about.overview} />
     </header>
-    <Entries title={sections.about.history} items={about.history} empty="経歴は準備中です。" />
+    {!about.overview && !about.history?.length && <p class="muted">経歴は準備中です。</p>}
+    <Entries title={sections.about.history} items={about.history} />
     <Entries title={sections.about.skills} items={about.skills} />
     <Entries title={sections.about.interests} items={about.interests} />
     <Entries title={sections.about.other} items={about.other} />

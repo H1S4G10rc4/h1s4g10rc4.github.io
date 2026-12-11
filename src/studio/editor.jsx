@@ -81,7 +81,7 @@ function Entries({ data, name, title }) {
   const [, redraw] = useReducer(n => n + 1, 0);
   const items = data[name] ??= [];
   const contact = name === 'links';
-  const simple = page === 'home';
+  const simple = page === 'home' || (page === 'research' && name === 'interests');
   const label = contact ? 'リンク名' : simple ? '分野名' : name === 'themes' ? '研究テーマ名' : '名称';
   const addLabel = name === 'themes' ? '研究を追加' : name === 'projects' ? 'プロジェクトを追加' : title + 'を追加';
   function update() {
@@ -93,7 +93,7 @@ function Entries({ data, name, title }) {
     items.splice(index + offset, 0, item);
     update();
   }
-  return <section className="register">
+  return <section className={contact ? 'edit-links' : 'register'}>
     {!contact && <h2>{title}</h2>}
     {items.map((item, i) => <div className="edit-row" key={rowKey(item)} id={rowKey(item)}>
       {!simple && <div className="mono"><Field item={item} name="period" label="時期・年" /></div>}
@@ -124,17 +124,23 @@ function Entries({ data, name, title }) {
   </section>;
 }
 
-function FixedPage({ data }) {
+function FixedPage({ data, shared }) {
   return <>
     {page === 'home' ? <section className="introduction">
-      <h1><Field item={data} name="name" label="表示名" /></h1>
-      <Field item={data} name="roman" label="英字表記" />
-      <div className="position">
-        <Field item={data} name="affiliation" label="所属" />
-        <Field item={data} name="role" label="肩書き" />
-      </div>
+      <header className="profile">
+        <div>
+          <div className="name">
+            <h1><Field item={data} name="name" label="表示名" /></h1>
+            <Field item={data} name="roman" label="英字表記" />
+          </div>
+          <div className="position">
+            <Field item={data} name="affiliation" label="所属" />
+            <Field item={data} name="role" label="肩書き" />
+          </div>
+        </div>
+        <Entries data={data} name="links" title="リンク" />
+      </header>
       <Paragraph item={data} name="bio" label="自己紹介" />
-      <Entries data={data} name="links" title="リンク" />
     </section> : <header className="page-intro">
       <h1>{document.querySelector('nav [aria-current]').textContent}</h1>
       {page === 'about' && aboutName && <p>{aboutName}</p>}
@@ -142,7 +148,11 @@ function FixedPage({ data }) {
       {page === 'research' && data.figure?.image && <Picture item={data} />}
     </header>}
     {Object.entries(sections[page]).map(([name, title]) =>
-      <Entries key={name} data={data} name={name} title={title} />)}
+      shared && name === 'interests'
+        ? <Editing.Provider key={name} value={shared}>
+            <Entries data={shared.model.data} name={name} title={title} />
+          </Editing.Provider>
+        : <Entries key={name} data={data} name={name} title={title} />)}
   </>;
 }
 
@@ -166,14 +176,14 @@ function Article({ model }) {
   </>;
 }
 
-function Editor({ model }) {
+function Editor({ model, home }) {
   const [active, activate] = useReducer((_, view) => ({ view }), {});
   const [status, setStatus] = useState('このMacで編集中');
   const [error, setError] = useState('');
-  const queue = useRef({ dirty: false, pending: null, timer: null }).current;
+  const queue = useRef({ dirty: new Set(), pending: null, timer: null }).current;
 
-  function change() {
-    queue.dirty = true;
+  function change(source) {
+    queue.dirty.add(source);
     setStatus('未保存');
     setError('');
     clearTimeout(queue.timer);
@@ -184,17 +194,22 @@ function Editor({ model }) {
     clearTimeout(queue.timer);
     if (queue.pending) return queue.pending;
     queue.pending = (async () => {
-      while (queue.dirty) {
-        queue.dirty = false;
+      while (queue.dirty.size) {
+        const [source] = queue.dirty;
+        queue.dirty.delete(source);
         setStatus('保存中…');
-        await model.save();
+        try {
+          await source.save();
+        } catch (reason) {
+          queue.dirty.add(source);
+          throw reason;
+        }
         queue.updated = Date.now();
       }
       setError('');
       setStatus('このMacに保存済み');
       return true;
     })().catch(reason => {
-      queue.dirty = true;
       setError(reason.message || '保存できませんでした。');
       return false;
     }).finally(() => { queue.pending = null; });
@@ -203,7 +218,7 @@ function Editor({ model }) {
 
   useEffect(() => {
     function warn(event) {
-      if (queue.dirty || queue.pending) {
+      if (queue.dirty.size || queue.pending) {
         event.preventDefault();
         event.returnValue = '';
       }
@@ -229,7 +244,7 @@ function Editor({ model }) {
         const remaining = 800 - (Date.now() - queue.updated);
         if (remaining > 0) await new Promise(resolve => setTimeout(resolve, remaining));
       }
-      if (!queue.dirty && !queue.pending) location.assign(link.href);
+      if (!queue.dirty.size && !queue.pending) location.assign(link.href);
     }
     window.addEventListener('beforeunload', warn);
     document.addEventListener('click', navigate);
@@ -241,7 +256,8 @@ function Editor({ model }) {
     };
   }, []);
 
-  return <Editing.Provider value={{ model, activate, change }}>
+  const context = source => ({ model: source, activate, change: () => change(source) });
+  return <Editing.Provider value={context(model)}>
     <div className="studio-actions">
       <button onClick={save}>保存</button>
       <a href={current}>プレビュー</a>
@@ -249,7 +265,7 @@ function Editor({ model }) {
       <output role="status" data-error={error || undefined}>{error || status}</output>
     </div>
     <FormatBar view={active.view} article={isPost} />
-    {createPortal(isPost ? <Article model={model} /> : <FixedPage data={model.data} />, mount)}
+    {createPortal(isPost ? <Article model={model} /> : <FixedPage data={model.data} shared={home && context(home)} />, mount)}
   </Editing.Provider>;
 }
 
@@ -284,9 +300,13 @@ async function start() {
     return;
   }
   try {
-    const model = await openDocument(page, current);
+    // Both pages edit the same interests in the home document.
+    const [model, home] = await Promise.all([
+      openDocument(page, current),
+      page === 'research' ? openDocument('home', '/') : null,
+    ]);
     mount.replaceChildren();
-    root.render(<Editor model={model} />);
+    root.render(<Editor model={model} home={home} />);
   } catch (error) {
     root.render(<p role="alert">{error.message} <a href="/keystatic/">管理画面</a></p>);
   }

@@ -3,15 +3,20 @@ import Page from '../layouts/Page.astro';
 import Figure from '../components/Figure.astro';
 import Entries from '../components/Entries.astro';
 import Text from '../components/Text.astro';
-import { sections } from '../lib/sections';
+import { interests, sections } from '../lib/sections';
 import { pageData } from '../lib/pages';
 const research = pageData('research');
+const areas = interests(pageData('home').interests);
+const empty = !research.overview && !research.figure?.image &&
+  ![research.themes, areas, research.publications, research.talks].some(list => list?.length);
 ---
-<Page active="Research" title="Research">
+<Page active="Research" title="研究">
   <div id="document">
-    <header class="page-intro"><h1>Research</h1><Text value={research.overview} /></header>
+    <header class="page-intro"><h1>研究</h1><Text value={research.overview} /></header>
     <Figure figure={research.figure} />
-    <Entries title={sections.research.themes} items={research.themes} empty="研究テーマは準備中です。" />
+    {empty && <p class="muted">研究内容は準備中です。</p>}
+    <Entries title={sections.research.themes} items={research.themes} />
+    <Entries title={sections.home.interests} items={areas} anchor="interest" />
     <Entries title={sections.research.publications} items={research.publications} />
     <Entries title={sections.research.talks} items={research.talks} />
   </div>

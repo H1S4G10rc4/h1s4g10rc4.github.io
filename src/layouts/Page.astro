@@ -5,7 +5,10 @@ import { pageData } from '../lib/pages';
 const home = pageData('home');
 interface Props { title?: string; active: string; description?: string; }
 const { title, active, description = home.bio } = Astro.props;
-const pages = [['Home', ''], ['About', 'about/'], ['Research', 'research/'], ['Dev', 'dev/'], ['Blog', 'blog/']];
+const pages = [
+  ['Home', 'ホーム', ''], ['About', '経歴', 'about/'], ['Research', '研究', 'research/'],
+  ['Dev', '開発', 'dev/'], ['Blog', 'ブログ', 'blog/'],
+];
 ---
 <!doctype html>
 <html lang="ja">
@@ -15,17 +18,17 @@ const pages = [['Home', ''], ['About', 'about/'], ['Research', 'research/'], ['D
     <title>{title ? title + ' · ' + home.siteTitle : home.siteTitle}</title>
     {description && <meta name="description" content={description} />}
   </head>
-  <body>
+  <body id="top">
     <a class="skip" href="#main">本文へ移動</a>
     <div class="sheet">
       <header>
         <nav aria-label="メインメニュー">
-          {pages.map(([name, path]) => <a href={href(path)} aria-current={active === name ? 'page' : undefined}>{name}</a>)}
+          {pages.map(([name, label, path]) => <a href={href(path)} aria-current={active === name ? 'page' : undefined}>{label}</a>)}
         </nav>
       </header>
       {import.meta.env.DEV && <div id="studio" data-page={active.toLowerCase()}>
         <a href="?edit">このページを編集</a>
-        <a href="/keystatic/" style="margin-left:1rem">管理画面</a>
+        <a href="/keystatic/">管理画面</a>
         <script is:inline type="module">
           if (new URLSearchParams(location.search).has('edit')) {
             import('/src/studio/editor.jsx').catch(error => {
@@ -36,7 +39,7 @@ const pages = [['Home', ''], ['About', 'about/'], ['Research', 'research/'], ['D
         </script>
       </div>}
       <main id="main"><slot /></main>
-      <footer><a href="#main">ページの先頭へ</a></footer>
+      <footer><a href="#top">ページの先頭へ</a></footer>
     </div>
   </body>
 </html>
