@@ -16,7 +16,7 @@ const home = pageData('home');
       {(home.name || home.roman) && <p>{[home.name, home.roman].filter(Boolean).join(' / ')}</p>}
       <Text value={about.overview} />
     </header>
-    {!about.overview && !about.history?.length && <p class="muted">経歴は準備中です。</p>}
+    {!about.overview && ![about.history, about.skills, about.interests, about.other].some(list => list?.length) && <p class="muted">経歴は準備中です。</p>}
     <Entries title={headings?.history || sections.about.history} items={about.history} />
     <Entries title={headings?.skills || sections.about.skills} items={about.skills} />
     <Entries title={headings?.interests || sections.about.interests} items={about.interests} />

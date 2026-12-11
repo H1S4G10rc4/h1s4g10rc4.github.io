@@ -9,18 +9,34 @@ const research = pageData('research');
 const headings = research.headings;
 const title = headings?.title || pageTitles.research;
 const home = pageData('home');
-const areas = interests(home.interests);
-const empty = !research.overview && !research.figure?.image &&
-  ![research.themes, areas, research.publications, research.talks].some(list => list?.length);
+const groups = [
+  { title: headings?.themes || sections.research.themes, items: research.themes, anchor: 'theme' },
+  { title: home.headings?.interests || sections.home.interests, items: interests(home.interests), anchor: 'interest' },
+  { title: headings?.publications || sections.research.publications, items: research.publications, anchor: 'publications' },
+  { title: headings?.talks || sections.research.talks, items: research.talks, anchor: 'talks' },
+].filter(group => group.items?.length);
+const contents = groups.flatMap(({ title, items, anchor }) =>
+  anchor === 'theme' || anchor === 'interest'
+    ? (items ?? []).map((item, i) => ({ id: anchor + '-' + (i + 1), title: item.title }))
+    : [{ id: anchor, title }]
+);
 ---
 <Page active="Research" title={title}>
   <div id="document">
-    <header class="page-intro"><h1>{title}</h1><Text value={research.overview} /></header>
-    <Figure figure={research.figure} />
-    {empty && <p class="muted">研究内容は準備中です。</p>}
-    <Entries title={headings?.themes || sections.research.themes} items={research.themes} />
-    <Entries title={home.headings?.interests || sections.home.interests} items={areas} anchor="interest" />
-    <Entries title={headings?.publications || sections.research.publications} items={research.publications} />
-    <Entries title={headings?.talks || sections.research.talks} items={research.talks} />
+    <header class="page-intro"><h1>{title}</h1></header>
+    <div class="research-layout">
+      {contents.length > 1 && <aside class="research-index">
+        <details open>
+          <summary>目次</summary>
+          <ul>{contents.map(entry => <li><a href={'#' + entry.id}>{entry.title}</a></li>)}</ul>
+        </details>
+      </aside>}
+      <div class="research-body">
+        <Text value={research.overview} />
+        <Figure figure={research.figure} />
+        {!research.overview && !research.figure?.image && !groups.length && <p class="muted">研究内容は準備中です。</p>}
+        {groups.map(group => <Entries {...group} />)}
+      </div>
+    </div>
   </div>
 </Page>

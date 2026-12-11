@@ -12,6 +12,6 @@ const title = headings?.title || pageTitles.dev;
   <div id="document">
     <header class="page-intro"><h1>{title}</h1><Text value={dev.overview} /></header>
     {!dev.overview && !dev.projects?.length && <p class="muted">開発実績は準備中です。</p>}
-    <Entries title={headings?.projects || sections.dev.projects} items={dev.projects} />
+    <Entries title={headings?.projects || sections.dev.projects} items={dev.projects} projects />
   </div>
 </Page>

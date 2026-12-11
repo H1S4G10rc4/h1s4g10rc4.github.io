@@ -9,18 +9,25 @@ interface Item {
   url?: string | null;
   figure?: { image?: string | null; alt?: string; caption?: string };
 }
-interface Props { title: string; items?: Item[]; anchor?: string; previewAt?: string }
-const { title, items = [], anchor, previewAt } = Astro.props;
+interface Props { title: string; items?: Item[]; anchor?: string; previewAt?: string; projects?: boolean }
+const { title, items = [], anchor, previewAt, projects } = Astro.props;
 ---
-{items.length > 0 && <section class="register">
+{items.length > 0 && <section class="register" id={anchor}>
   <h2>{title}</h2>
   <ul class="entries">{items.map((item, index) => {
     const id = anchor && anchor + '-' + (index + 1);
-    return <li id={id}>
+    const url = safeUrl(item.url);
+    const projectLabel = projects && url && new URL(url).hostname === 'github.com' ? 'GitHubで見る' : 'プロジェクトを開く';
+    return <li id={id} class:list={{ dated: item.period && !projects && anchor !== 'theme' }}>
       {item.period && <span class="mono">{item.period}</span>}
-      <h3>{safeUrl(item.url) ? <a href={item.url}>{item.title}</a> : item.title}</h3>
-      <Text value={item.detail} more={previewAt && id ? previewAt + '#' + id : undefined} />
-      {!previewAt && <Figure figure={item.figure} />}
+      <div>
+        <div class="entry-title">
+          <h3>{url && !projects ? <a href={url}>{item.title}</a> : item.title}</h3>
+          {url && projects && <a class="project-link" href={url} aria-label={item.title + '　' + projectLabel}>{projectLabel}</a>}
+        </div>
+        <Text value={item.detail} more={previewAt && id ? previewAt + '#' + id : undefined} />
+        {!previewAt && <Figure figure={item.figure} />}
+      </div>
     </li>;
   })}</ul>
 </section>}

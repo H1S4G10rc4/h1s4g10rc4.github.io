@@ -1,6 +1,6 @@
 export const sections = {
   home: { interests: '関心領域' },
-  about: { history: '経歴', skills: '技術・スキル', interests: '関心のあること', other: 'その他の経歴' },
+  about: { history: '学歴・研究歴・職歴', skills: '技術・スキル', interests: '関心のあること', other: 'その他の経歴' },
   research: { themes: '研究テーマ', interests: '関心領域', publications: '論文・プレプリント', talks: '学会発表' },
   dev: { projects: '開発実績・個人プロジェクト' },
 };
